@@ -107,11 +107,11 @@ export function HospitalList({ coords, onCoords, autoLoad = false }: Props) {
         {status === 'done' && hospitals.length > 0 && (
           <ol className="space-y-3">
             {hospitals.map((h, i) => (
-              <li key={h.id} className="rounded-xl border border-line bg-white p-4">
+              <li key={h.id} className="rounded-xl border border-line bg-surface p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <p className="flex items-start gap-2 font-semibold text-ink">
-                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">
+                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
                         {i + 1}
                       </span>
                       <span className="break-words">{h.name}</span>

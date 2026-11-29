@@ -35,8 +35,8 @@ export function BodyMap({ selected, onSelect }: { selected: string | null; onSel
 
   return (
     <svg viewBox="0 0 200 400" role="group" aria-label="Body diagram. Choose where the bite is." className="mx-auto h-auto w-full max-w-[280px]">
-      <text x="6" y="396" fontSize="11" fontWeight="700" fill="#566660">RIGHT</text>
-      <text x="194" y="396" fontSize="11" fontWeight="700" fill="#566660" textAnchor="end">LEFT</text>
+      <text x="6" y="396" fontSize="11" fontWeight="700" fill="#8f9097">RIGHT</text>
+      <text x="194" y="396" fontSize="11" fontWeight="700" fill="#8f9097" textAnchor="end">LEFT</text>
       {REGIONS.map((r) => {
         const active = selected === r.name;
         const common = {
@@ -55,7 +55,7 @@ export function BodyMap({ selected, onSelect }: { selected: string | null; onSel
             aria-pressed={active}
             onClick={() => onSelect(r.name)}
             onKeyDown={key(r.name)}
-            className="group focus-visible:[&>*]:stroke-[#1d5fa8] focus-visible:[&>*]:[stroke-width:4]"
+            className="group focus-visible:[&>*]:stroke-[#c6f432] focus-visible:[&>*]:[stroke-width:4]"
           >
             {r.shape === 'ellipse' ? (
               <ellipse cx={r.x} cy={r.y} rx={r.w} ry={r.h} {...common} />

@@ -51,7 +51,7 @@ export default function Insights() {
           <ul className="mt-6 grid gap-6 md:grid-cols-3">
             {resources.map((r) => (
               <li key={r.href} className="card flex flex-col p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-100 text-brand-800">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-100 text-brand-700">
                   <FileText size={22} aria-hidden />
                 </span>
                 <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted">{r.org}</p>
@@ -73,7 +73,7 @@ export default function Insights() {
             </p>
           )}
           {!loading && news.length === 0 && (
-            <p className="mt-6 flex items-center gap-3 rounded-2xl bg-white p-6 text-ink-2 ring-1 ring-line">
+            <p className="mt-6 flex items-center gap-3 rounded-2xl bg-surface p-6 text-ink-2 ring-1 ring-line">
               <Newspaper size={22} className="shrink-0 text-brand-700" aria-hidden />
               <span>
                 Live news isn't available right now.{' '}

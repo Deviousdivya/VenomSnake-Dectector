@@ -129,7 +129,7 @@ export default function Identify() {
             <div
               {...getRootProps()}
               className={cn(
-                'relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed bg-white p-6 text-center transition',
+                'relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed bg-surface p-6 text-center transition',
                 isDragActive ? 'border-brand-600 bg-brand-50' : 'border-brand-200',
                 preview && 'border-solid border-line'
               )}
@@ -157,7 +157,7 @@ export default function Identify() {
                 </div>
               )}
               {isDragActive && (
-                <div className="absolute inset-0 grid place-items-center bg-brand-700/85 text-xl font-semibold text-white">Drop the photo here</div>
+                <div className="absolute inset-0 grid place-items-center bg-brand-700/90 text-xl font-semibold text-black">Drop the photo here</div>
               )}
             </div>
 
@@ -188,7 +188,7 @@ export default function Identify() {
               </button>
             )}
 
-            <ul className="space-y-2 rounded-2xl bg-white p-5 text-sm text-ink-2 ring-1 ring-line">
+            <ul className="space-y-2 rounded-2xl bg-surface p-5 text-sm text-ink-2 ring-1 ring-line">
               <li className="font-semibold text-ink">For the best result</li>
               <li>• Stay at least 2 metres away — never touch the snake.</li>
               <li>• Show the whole body and the head, in good light.</li>

@@ -91,7 +91,7 @@ export default function Emergency() {
           <h1 className="mt-3 max-w-3xl text-4xl !text-white sm:text-6xl">{t('emergency_headline')}</h1>
           <p className="mt-4 max-w-2xl text-lg text-white/90">{t('emergency_lead')}</p>
           <div className="mt-8 grid gap-3 sm:max-w-xl sm:grid-cols-2">
-            <a href="tel:108" className="btn pulse-ring !min-h-14 bg-white text-lg text-danger-700 hover:bg-danger-50">
+            <a href="tel:108" className="btn pulse-ring !min-h-14 bg-white text-lg text-[#b3261e] hover:bg-white/90">
               <Phone size={20} aria-hidden /> {t('call_ambulance')}
             </a>
             <a href="tel:112" className="btn !min-h-14 border-2 border-white/70 text-lg text-white hover:bg-white/10">
@@ -113,7 +113,7 @@ export default function Emergency() {
             <ol className="mt-6 space-y-4">
               {steps.map((s, i) => (
                 <li key={i} className="card flex gap-4 p-5">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-700 font-bold text-white" aria-hidden>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-700 font-bold text-black" aria-hidden>
                     {i + 1}
                   </span>
                   <div>
@@ -153,7 +153,7 @@ export default function Emergency() {
             </div>
             <p
               aria-live="polite"
-              className={cn('mt-4 flex items-start gap-2 text-sm', note?.kind === 'err' ? 'text-danger-700' : 'text-brand-800', !note && 'hidden')}
+              className={cn('mt-4 flex items-start gap-2 text-sm', note?.kind === 'err' ? 'text-danger-700' : 'text-brand-700', !note && 'hidden')}
             >
               {note?.kind === 'ok' && <ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden />}
               {note?.text}

@@ -15,7 +15,7 @@ const confidencePct = (c: number) => Math.round(c <= 1 ? c * 100 : c); // the mo
 const severityStyle = {
   CRITICAL: { bar: 'bg-danger-600 text-white', title: 'Get emergency care now', line: 'Call 108 and go to a hospital straight away. Do not wait.' },
   MODERATE: { bar: 'bg-[#a35b00] text-white', title: 'See a doctor urgently', line: 'Get to a hospital soon. If you feel worse at any point, call 108.' },
-  MILD: { bar: 'bg-brand-700 text-white', title: 'Mild for now, but get checked', line: 'Snakebite symptoms can change quickly. Have a doctor look at it today.' },
+  MILD: { bar: 'bg-brand-700 text-black', title: 'Mild for now, but get checked', line: 'Snakebite symptoms can change quickly. Have a doctor look at it today.' },
 } as const;
 
 const SERIOUS = ['breathing', 'vision', 'muscle'];
@@ -155,7 +155,7 @@ export default function SymptomChecker() {
               <span
                 className={cn(
                   'grid h-8 w-8 shrink-0 place-items-center rounded-full border text-sm font-semibold transition',
-                  stepNo > i + 1 ? 'border-brand-700 bg-brand-700 text-white' : stepNo === i + 1 ? 'border-gold-500 bg-gold-100 text-gold-700' : 'border-line text-muted'
+                  stepNo > i + 1 ? 'border-brand-700 bg-brand-700 text-black' : stepNo === i + 1 ? 'border-gold-500 bg-gold-100 text-gold-700' : 'border-line text-muted'
                 )}
               >
                 {stepNo > i + 1 ? <Check size={15} aria-hidden /> : i + 1}

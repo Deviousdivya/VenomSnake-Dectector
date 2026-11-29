@@ -46,7 +46,7 @@ function Hero() {
   const lines = t('home_h1').split(/(?<=[.।])\s+/);
 
   return (
-    <section ref={ref} className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-brand-950 text-white">
+    <section ref={ref} className="lime-glow relative isolate flex min-h-[100svh] items-end overflow-hidden bg-brand-950 text-white">
       <motion.div style={{ y: reduce ? 0 : imgY }} className="absolute inset-0 -z-10">
         <img
           src={p.lg}
@@ -151,7 +151,7 @@ export default function Home() {
               <Reveal key={s.label} delay={i * 120} className="bg-surface p-8 sm:p-10">
                 <dt className="sr-only">{s.label}</dt>
                 <dd>
-                  <p className="font-serif text-6xl font-medium text-brand-800 sm:text-7xl">
+                  <p className="font-serif text-6xl font-medium text-brand-700 sm:text-7xl">
                     <CountUp to={s.n} />
                   </p>
                   <p className="mt-4 text-[15.5px] leading-snug text-ink">{s.label}</p>
@@ -382,7 +382,7 @@ export default function Home() {
       </section>
 
       {/* Closing CTA */}
-      <section className="relative isolate overflow-hidden bg-brand-950 py-28 text-center text-white sm:py-36">
+      <section className="lime-glow relative isolate overflow-hidden bg-brand-950 py-28 text-center text-white sm:py-36">
         <img src={bigFourPhotos.sawscaled.lg} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35" style={{ objectPosition: bigFourPhotos.sawscaled.position }} />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-950 via-brand-950/60 to-brand-950" />
         <div className="container-x">

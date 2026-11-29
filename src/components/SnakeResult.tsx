@@ -59,7 +59,7 @@ export function SnakeResult({ result, coords, onCoords }: Props) {
     ? { title: `${t('risk_venomous')} — keep away`, bar: 'bg-danger-600 text-white', icon: TriangleAlert }
     : unknown
       ? { title: 'Not sure — treat it as dangerous', bar: 'bg-[#a35b00] text-white', icon: CircleHelp }
-      : { title: `${t('risk_non_venomous')} — still keep your distance`, bar: 'bg-brand-700 text-white', icon: CircleCheck };
+      : { title: `${t('risk_non_venomous')} — still keep your distance`, bar: 'bg-brand-700 text-black', icon: CircleCheck };
 
   const actions = venomous || unknown
     ? ['Stay at least 2 metres away. Don’t touch, corner or try to catch it.', 'If anyone is bitten, call 108 straight away. Don’t wait for symptoms.', 'Keep children and pets away until it has gone.']

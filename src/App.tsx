@@ -101,7 +101,7 @@ function Shell() {
     <div className="flex min-h-screen flex-col">
       <a
         href="#main"
-        className="sr-only rounded-full bg-brand-700 px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200]"
+        className="sr-only rounded-full bg-brand-700 px-5 py-3 font-semibold text-black focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200]"
       >
         Skip to content
       </a>
