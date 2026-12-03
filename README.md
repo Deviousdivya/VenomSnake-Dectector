@@ -221,7 +221,7 @@ Returns `{ "status": "ok", "uptime": ..., "memory": ... }`.
 
 | Domain | Technologies |
 | :--- | :--- |
-| **Frontend** | React 19, TypeScript, Vite 6, React Router 7, Tailwind CSS 4, Motion (scroll-linked animation), Lucide icons, Playfair Display and Inter |
+| **Frontend** | React 19, TypeScript, Vite 6, React Router 7, Tailwind CSS 4, Motion (scroll-linked animation), Lucide icons, Instrument Serif, Inter and JetBrains Mono |
 | **On-device ML** | ONNX Runtime Web (WASM), SwinV2-tiny (SnakeCLEF 2024 baseline, int8) + softmax head |
 | **Cloud AI** | Google Gemini via `@google/genai` (stable-model retry) |
 | **Backend** | Express (also the Vercel function), node-cache |
@@ -246,6 +246,12 @@ Returns `{ "status": "ok", "uptime": ..., "memory": ... }`.
 ## 🙏 Credits
 
 Snake photographs are from Wikimedia Commons under CC BY, CC BY-SA or public-domain licences, and the credit is shown on every photo. `scripts/fetch-photos.mjs` re-downloads them (Big Four at full size plus a reference photo for each of the 21 identifiable species) and rewrites `src/data/photoCredits.json`. The base model is the SnakeCLEF 2024 organisers' baseline (MIT).
+
+---
+
+## 📄 License
+
+Released under the [MIT License](LICENSE). Snake photographs keep their own licences, credited on each image.
 
 ---
 
