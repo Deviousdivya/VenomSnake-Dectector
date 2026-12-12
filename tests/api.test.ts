@@ -1,0 +1,59 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import app from '../api/server.ts';
+
+let server: Server;
+let base = '';
+before(async () => {
+  server = app.listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+after(() => new Promise((r) => server.close(r)));
+
+const post = (path: string, body: unknown) =>
+  fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+test('health endpoint reports ok', async () => {
+  const res = await fetch(base + '/api/health');
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).status, 'ok');
+});
+
+test('responses carry helmet security headers', async () => {
+  const res = await fetch(base + '/api/health');
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-powered-by'), null);
+});
+
+test('a valid sighting is recorded', async () => {
+  const res = await post('/api/sightings', { species: 'Naja_naja', location: { lat: 12.9, lng: 77.6 } });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { status: 'recorded' });
+});
+
+for (const [name, body] of [
+  ['missing species', { location: { lat: 1, lng: 1 } }],
+  ['empty species', { species: '', location: { lat: 1, lng: 1 } }],
+  ['overlong species', { species: 'a'.repeat(121), location: { lat: 1, lng: 1 } }],
+  ['latitude out of range', { species: 'x', location: { lat: 91, lng: 0 } }],
+  ['longitude out of range', { species: 'x', location: { lat: 0, lng: 181 } }],
+  ['string coordinates', { species: 'x', location: { lat: '1', lng: '1' } }],
+  ['no body fields', {}],
+] as const) {
+  test(`sightings rejects ${name}`, async () => {
+    assert.equal((await post('/api/sightings', body)).status, 400);
+  });
+}
+
+for (const [name, body] of [
+  ['missing coordinates', {}],
+  ['latitude out of range', { lat: 95, lng: 10 }],
+  ['string coordinates', { lat: '12', lng: '77' }],
+] as const) {
+  test(`hospitals rejects ${name}`, async () => {
+    assert.equal((await post('/api/hospitals', body)).status, 400);
+  });
+}
