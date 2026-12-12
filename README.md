@@ -165,7 +165,7 @@ npm run dev                    # Express API + Vite on http://localhost:3000
 | `npm test` | Unit tests (Node's built-in test runner via `tsx`, no extra dependencies). |
 
 ### Tests and CI
-`npm test` covers the offline triage rules, the distance and map helpers, and checks that the species knowledge base
+`npm test` covers the offline triage rules, the API input validation, the distance and map helpers, and checks that the species knowledge base
 stays in sync with the ONNX model labels in `public/models/head.json`. GitHub Actions runs type-check, tests and a
 production build on every push and pull request.
 
