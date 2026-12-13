@@ -57,3 +57,19 @@ for (const [name, body] of [
     assert.equal((await post('/api/hospitals', body)).status, 400);
   });
 }
+
+test('recorded sightings appear in the summary with coarsened coordinates', async () => {
+  await post('/api/sightings', { species: 'Daboia_russelii', location: { lat: 18.520430, lng: 73.856744 } });
+  const res = await fetch(base + '/api/sightings?hours=1');
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.ok(body.bySpecies.some((s: { species: string }) => s.species === 'Daboia_russelii'));
+  const mine = body.recent.find((s: { species: string }) => s.species === 'Daboia_russelii');
+  assert.deepEqual([mine.lat, mine.lng], [18.52, 73.86]);
+});
+
+test('sightings query parameters are clamped, not trusted', async () => {
+  const body = await (await fetch(base + '/api/sightings?hours=99999&limit=-4')).json();
+  assert.equal(body.hours, 168);
+  assert.ok(body.recent.length <= 1);
+});

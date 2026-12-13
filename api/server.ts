@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import cors from 'cors';
 import NodeCache from 'node-cache';
+import { SightingsStore } from './sightingsStore.js';
 
 const app = express();
 
@@ -11,6 +12,8 @@ app.set('trust proxy', 1);
 
 // -- 🚀 1. PERFORMANCE LAYER: Caching (Simulated Redis) --
 const apiCache = new NodeCache({ stdTTL: 3600, checkperiod: 600 }); // Cache for 1 hour
+
+const sightings = new SightingsStore();
 
 // -- 🛡️ 2. SECURITY SHIELD (Protection) --
 app.use(helmet({
@@ -42,8 +45,16 @@ app.post('/api/sightings', async (req, res) => {
   ) {
     return res.status(400).json({ error: 'A species name and valid coordinates are required.' });
   }
-  console.log(`[Bio-Sighting] ${species} detected at ${location.lat}, ${location.lng}`);
+  sightings.add(species, location.lat, location.lng);
   res.json({ status: 'recorded' });
+});
+
+// Recent community reports (positions are rounded to ~1 km) and a per-species count for the last `hours` (default 24, max 168).
+app.get('/api/sightings', (req, res) => {
+  const hours = Math.min(168, Math.max(1, Number(req.query.hours) || 24));
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
+  const since = hours * 3600_000;
+  res.json({ hours, total: sightings.size, bySpecies: sightings.summary(since), recent: sightings.recent(limit, since) });
 });
 
 app.get('/api/news', async (req, res) => {
