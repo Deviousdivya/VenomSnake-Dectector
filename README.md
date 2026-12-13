@@ -177,6 +177,12 @@ production build on every push and pull request.
 | `NEWS_API_KEY` | No | Live headlines on the Insights page. |
 | `PORT` | No | Dev server port (default 3000). |
 
+### 🐳 Docker
+```bash
+docker build -t venomsnake .
+docker run -p 3000:3000 -e GEMINI_API_KEY=your_key venomsnake
+```
+
 ### ☁️ Deploy on Vercel
 Import the repository in Vercel, add the environment variables above and deploy. `vercel.json` rewrites `/api/*` to the Express function, serves the SPA, and sets long-lived cache headers for `/assets`, `/models` and `/ort`.
 
@@ -205,6 +211,14 @@ Records a reported sighting after validating the input.
 { "species": "Indian cobra", "location": { "lat": 28.67, "lng": 77.45 } }
 ```
 Returns `{ "status": "recorded" }`, or `400` for a missing species or invalid coordinates.
+
+
+### `GET /api/sightings`
+Recent community reports and a per-species count. Query: `hours` (1 to 168, default 24) and `limit` (1 to 100, default 50).
+Positions are rounded to about 1 km. The store is in memory (it holds the newest 500 reports), so on serverless hosts
+it lasts as long as the warm instance; `api/sightingsStore.ts` is the one place to swap in a database.
+
+Every API response carries an `X-Request-Id` header for tracing.
 
 ### `GET /api/news`
 Returns `{ "articles": [...] }` from NewsAPI, or `{ "articles": [], "status": "fallback" }` when no key is configured (the UI then shows trusted resource links; no placeholder headlines are made up).
