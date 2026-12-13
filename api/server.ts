@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import cors from 'cors';
 import NodeCache from 'node-cache';
+import { randomUUID } from 'node:crypto';
 import { SightingsStore } from './sightingsStore.js';
 
 const app = express();
@@ -19,6 +20,14 @@ const sightings = new SightingsStore();
 app.use(helmet({
   contentSecurityPolicy: false, 
 }));
+
+// Give every request an id (or keep a sane one sent by a proxy) so a failure can be traced without logging user data.
+app.use((req, res, next) => {
+  const incoming = req.get('x-request-id');
+  const id = incoming && /^[A-Za-z0-9._-]{8,64}$/.test(incoming) ? incoming : randomUUID();
+  res.setHeader('X-Request-Id', id);
+  next();
+});
 
 app.use(cors());
 app.use(express.json({ limit: '15mb' })); // Increased for image uploads

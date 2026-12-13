@@ -73,3 +73,15 @@ test('sightings query parameters are clamped, not trusted', async () => {
   assert.equal(body.hours, 168);
   assert.ok(body.recent.length <= 1);
 });
+
+test('every response carries a request id', async () => {
+  const res = await fetch(base + '/api/health');
+  assert.match(res.headers.get('x-request-id') ?? '', /^[0-9a-f-]{36}$/);
+});
+
+test('a well-formed incoming request id is kept, a malformed one is replaced', async () => {
+  const kept = await fetch(base + '/api/health', { headers: { 'X-Request-Id': 'trace-abc-12345' } });
+  assert.equal(kept.headers.get('x-request-id'), 'trace-abc-12345');
+  const replaced = await fetch(base + '/api/health', { headers: { 'X-Request-Id': 'bad id with spaces <x>' } });
+  assert.notEqual(replaced.headers.get('x-request-id'), 'bad id with spaces <x>');
+});
