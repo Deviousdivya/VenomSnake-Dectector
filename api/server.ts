@@ -17,6 +17,23 @@ const apiCache = new NodeCache({ stdTTL: 3600, checkperiod: 600 }); // Cache for
 
 const sightings = new SightingsStore();
 
+// Optional persistence: set SIGHTINGS_FILE to keep the feed across restarts (needs a writable disk, so not on Vercel).
+const SIGHTINGS_FILE = process.env.SIGHTINGS_FILE;
+if (SIGHTINGS_FILE) sightings.loadFromFile(SIGHTINGS_FILE);
+let saveTimer: NodeJS.Timeout | undefined;
+function scheduleSave() {
+  if (!SIGHTINGS_FILE || saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = undefined;
+    try {
+      sightings.saveToFile(SIGHTINGS_FILE);
+    } catch (e) {
+      console.warn('Could not save sightings:', (e as Error).message);
+    }
+  }, 1000);
+  saveTimer.unref();
+}
+
 // -- 🛡️ 2. SECURITY SHIELD (Protection) --
 app.use(helmet({
   contentSecurityPolicy: false, 
@@ -56,6 +73,7 @@ app.post('/api/sightings', async (req, res) => {
     return res.status(400).json({ error: 'A species name and valid coordinates are required.' });
   }
   sightings.add(species, location.lat, location.lng);
+  scheduleSave();
   res.json({ status: 'recorded' });
 });
 
