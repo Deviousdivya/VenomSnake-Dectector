@@ -99,3 +99,24 @@ test('the grid cell size is limited to known values', async () => {
   const body = await (await fetch(base + '/api/sightings/grid?cell=0.0001')).json();
   assert.equal(body.cell, 0.1);
 });
+
+test('the species list matches the knowledge base and can be filtered', async () => {
+  const all = await (await fetch(base + '/api/species')).json();
+  assert.equal(all.count, all.species.length);
+  assert.ok(all.count >= 20);
+  const venomous = await (await fetch(base + '/api/species?venomous=true')).json();
+  assert.ok(venomous.species.length > 0 && venomous.species.every((s: { venomous: boolean }) => s.venomous));
+  const harmless = await (await fetch(base + '/api/species?venomous=false')).json();
+  assert.equal(venomous.count + harmless.count, all.count);
+});
+
+test('one species can be fetched by id; unknown ids and prototype names are 404', async () => {
+  const res = await fetch(base + '/api/species/Naja_naja');
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.name, 'Indian cobra');
+  assert.ok(body.antivenom);
+  assert.equal((await fetch(base + '/api/species/nope')).status, 404);
+  assert.equal((await fetch(base + '/api/species/constructor')).status, 404);
+  assert.equal((await fetch(base + '/api/species/__proto__')).status, 404);
+});

@@ -5,6 +5,7 @@ import cors from 'cors';
 import NodeCache from 'node-cache';
 import { randomUUID } from 'node:crypto';
 import { SightingsStore } from './sightingsStore.js';
+import { SPECIES_KB } from '../src/data/speciesKb.js';
 
 const app = express();
 
@@ -71,6 +72,21 @@ app.get('/api/sightings/grid', (req, res) => {
   const hours = Math.min(168, Math.max(1, Number(req.query.hours) || 24));
   const cell = [0.05, 0.1, 0.5, 1].includes(Number(req.query.cell)) ? Number(req.query.cell) : 0.1;
   res.json({ hours, cell, cells: sightings.grid(cell, hours * 3600_000) });
+});
+
+// The species the on-device model recognises, with the plain-language facts shown in the app (general information, not medical advice).
+app.get('/api/species', (req, res) => {
+  const venomous = req.query.venomous;
+  const list = Object.entries(SPECIES_KB)
+    .filter(([, s]) => (venomous === 'true' ? s.venomous : venomous === 'false' ? !s.venomous : true))
+    .map(([id, s]) => ({ id, ...s }));
+  res.set('Cache-Control', 'public, max-age=3600').json({ count: list.length, species: list });
+});
+
+app.get('/api/species/:id', (req, res) => {
+  const species = Object.hasOwn(SPECIES_KB, req.params.id) ? SPECIES_KB[req.params.id] : undefined;
+  if (!species) return res.status(404).json({ error: 'Unknown species.' });
+  res.set('Cache-Control', 'public, max-age=3600').json({ id: req.params.id, ...species });
 });
 
 app.get('/api/news', async (req, res) => {
