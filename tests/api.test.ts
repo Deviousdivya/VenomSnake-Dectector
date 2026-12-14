@@ -85,3 +85,17 @@ test('a well-formed incoming request id is kept, a malformed one is replaced', a
   const replaced = await fetch(base + '/api/health', { headers: { 'X-Request-Id': 'bad id with spaces <x>' } });
   assert.notEqual(replaced.headers.get('x-request-id'), 'bad id with spaces <x>');
 });
+
+test('the grid endpoint returns counts per cell and no individual reports', async () => {
+  await post('/api/sightings', { species: 'Echis_carinatus', location: { lat: 26.91, lng: 75.78 } });
+  const body = await (await fetch(base + '/api/sightings/grid?hours=1&cell=0.1')).json();
+  assert.equal(body.cell, 0.1);
+  const cell = body.cells.find((c: { lat: number; lng: number }) => c.lat === 26.9 && c.lng === 75.7);
+  assert.ok(cell && cell.count >= 1);
+  assert.ok(body.cells.every((c: object) => !('species' in c)));
+});
+
+test('the grid cell size is limited to known values', async () => {
+  const body = await (await fetch(base + '/api/sightings/grid?cell=0.0001')).json();
+  assert.equal(body.cell, 0.1);
+});

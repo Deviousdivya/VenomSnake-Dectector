@@ -66,6 +66,13 @@ app.get('/api/sightings', (req, res) => {
   res.json({ hours, total: sightings.size, bySpecies: sightings.summary(since), recent: sightings.recent(limit, since) });
 });
 
+// Heat-map data: report counts per map cell (default ~11 km), never individual reports.
+app.get('/api/sightings/grid', (req, res) => {
+  const hours = Math.min(168, Math.max(1, Number(req.query.hours) || 24));
+  const cell = [0.05, 0.1, 0.5, 1].includes(Number(req.query.cell)) ? Number(req.query.cell) : 0.1;
+  res.json({ hours, cell, cells: sightings.grid(cell, hours * 3600_000) });
+});
+
 app.get('/api/news', async (req, res) => {
   // No made-up headlines: when no live news is available the site shows trusted resource links instead.
   const fallbackNews: any[] = [];
