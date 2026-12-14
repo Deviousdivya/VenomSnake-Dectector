@@ -218,7 +218,23 @@ Recent community reports and a per-species count. Query: `hours` (1 to 168, defa
 Positions are rounded to about 1 km. The store is in memory (it holds the newest 500 reports), so on serverless hosts
 it lasts as long as the warm instance; `api/sightingsStore.ts` is the one place to swap in a database.
 
-Every API response carries an `X-Request-Id` header for tracing.
+Every API response carries an `X-Request-Id` header for tracing. Unknown paths, invalid JSON and oversized bodies
+answer in JSON (404, 400, 413).
+
+### `GET /api/sightings/grid`
+Report counts per map cell, for a heat map. Query: `hours` (1 to 168) and `cell` (0.05, 0.1, 0.5 or 1 degree). Only
+counts are returned, never individual reports.
+
+### `GET /api/species` and `GET /api/species/:id`
+The species the on-device model recognises, with the plain-language facts and antivenom note the app shows.
+`?venomous=true|false` filters the list.
+
+### Keeping sightings across restarts
+Set `SIGHTINGS_FILE=/path/to/feed.json` on a server with a writable disk. The feed is loaded at startup and saved a
+second after each new report (atomic write; a missing or corrupt file just means an empty feed). Leave it unset on
+serverless hosts.
+
+The whole API is described in [`docs/openapi.json`](docs/openapi.json); a test keeps it in step with `api/server.ts`.
 
 ### `GET /api/news`
 Returns `{ "articles": [...] }` from NewsAPI, or `{ "articles": [], "status": "fallback" }` when no key is configured (the UI then shows trusted resource links; no placeholder headlines are made up).
