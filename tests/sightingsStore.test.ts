@@ -45,3 +45,24 @@ test('the sinceMs window drops old reports', () => {
 test('species names are trimmed', () => {
   assert.equal(new SightingsStore().add('  Naja_naja ', 0, 0).species, 'Naja_naja');
 });
+
+test('grid groups nearby reports into cells and returns counts only', () => {
+  const store = new SightingsStore();
+  store.add('a', 12.91, 77.51);
+  store.add('b', 12.95, 77.55);
+  store.add('c', 13.41, 77.51);
+  const grid = store.grid(0.1);
+  assert.deepEqual(grid[0], { lat: 12.9, lng: 77.5, count: 2 });
+  assert.deepEqual(grid[1], { lat: 13.4, lng: 77.5, count: 1 });
+  assert.ok(grid.every((c) => !('species' in c)));
+});
+
+test('grid handles negative coordinates and the time window', () => {
+  let t = 5_000_000;
+  const store = new SightingsStore(10, () => t);
+  store.add('old', -33.86, -70.67);
+  t += 10_000;
+  store.add('new', -33.86, -70.67);
+  assert.deepEqual(store.grid(0.1)[0], { lat: -33.9, lng: -70.7, count: 2 });
+  assert.equal(store.grid(0.1, 5_000)[0].count, 1);
+});

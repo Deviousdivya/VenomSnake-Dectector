@@ -10,6 +10,13 @@ export interface Sighting {
   at: number;
 }
 
+export interface GridCell {
+  /** south-west corner of the cell */
+  lat: number;
+  lng: number;
+  count: number;
+}
+
 export interface SpeciesCount {
   species: string;
   count: number;
@@ -46,5 +53,24 @@ export class SightingsStore {
     const counts = new Map<string, number>();
     for (const s of this.items) if (s.at >= cutoff) counts.set(s.species, (counts.get(s.species) ?? 0) + 1);
     return [...counts].map(([species, count]) => ({ species, count })).sort((a, b) => b.count - a.count || a.species.localeCompare(b.species));
+  }
+
+  /**
+   * Counts per map cell (default 0.1 degrees, about 11 km), busiest first, for a heat map. Only counts are returned,
+   * never individual reports.
+   */
+  grid(cellDegrees = 0.1, sinceMs?: number): GridCell[] {
+    const cutoff = sinceMs === undefined ? -Infinity : this.now() - sinceMs;
+    const cells = new Map<string, GridCell>();
+    for (const s of this.items) {
+      if (s.at < cutoff) continue;
+      const lat = Math.floor(s.lat / cellDegrees + 1e-9) * cellDegrees;
+      const lng = Math.floor(s.lng / cellDegrees + 1e-9) * cellDegrees;
+      const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+      const cell = cells.get(key) ?? { lat: Number(lat.toFixed(4)), lng: Number(lng.toFixed(4)), count: 0 };
+      cell.count += 1;
+      cells.set(key, cell);
+    }
+    return [...cells.values()].sort((a, b) => b.count - a.count || a.lat - b.lat || a.lng - b.lng);
   }
 }
