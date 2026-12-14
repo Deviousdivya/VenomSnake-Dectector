@@ -222,5 +222,18 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', uptime: process.uptime(), memory: process.memoryUsage().rss });
 });
 
+// Unknown API paths and body-parser failures answer in JSON (they used to fall through to an HTML error page).
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Not found.' });
+});
+
+app.use('/api', (err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) return next(err);
+  if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'That request is too large.' });
+  if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'The request body is not valid JSON.' });
+  console.error('Unhandled API error:', err?.message ?? err); // message only: never the request body
+  res.status(500).json({ error: 'Something went wrong.' });
+});
+
 // Export for Vercel
 export default app;

@@ -120,3 +120,22 @@ test('one species can be fetched by id; unknown ids and prototype names are 404'
   assert.equal((await fetch(base + '/api/species/constructor')).status, 404);
   assert.equal((await fetch(base + '/api/species/__proto__')).status, 404);
 });
+
+test('unknown API paths return a JSON 404', async () => {
+  const res = await fetch(base + '/api/does-not-exist');
+  assert.equal(res.status, 404);
+  assert.match(res.headers.get('content-type') ?? '', /json/);
+  assert.deepEqual(await res.json(), { error: 'Not found.' });
+});
+
+test('a malformed JSON body returns a JSON 400, not an HTML error page', async () => {
+  const res = await fetch(base + '/api/sightings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{broken' });
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: 'The request body is not valid JSON.' });
+});
+
+test('an oversized body returns a JSON 413', async () => {
+  const res = await fetch(base + '/api/sightings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ species: 'x'.repeat(16 * 1024 * 1024) }) });
+  assert.equal(res.status, 413);
+  assert.deepEqual(await res.json(), { error: 'That request is too large.' });
+});
