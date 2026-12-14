@@ -1,3 +1,5 @@
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+
 // A bounded, in-memory store for snake sightings. Until now a sighting was only written to the console.
 // It keeps the newest `capacity` reports, never stores precise positions (coordinates are rounded to ~1 km),
 // and summarises them by species. On serverless hosts the store lives as long as the warm instance, so treat it
@@ -72,5 +74,37 @@ export class SightingsStore {
       cells.set(key, cell);
     }
     return [...cells.values()].sort((a, b) => b.count - a.count || a.lat - b.lat || a.lng - b.lng);
+  }
+
+  /** Plain data for saving. */
+  toJSON(): Sighting[] {
+    return this.items.map((s) => ({ ...s }));
+  }
+
+  /** Replaces the contents with saved reports, ignoring anything malformed and keeping only the newest `capacity`. */
+  restore(data: unknown): void {
+    if (!Array.isArray(data)) return;
+    const ok = data.filter(
+      (s): s is Sighting =>
+        typeof s?.species === 'string' && s.species.length > 0 && s.species.length <= 120 &&
+        Number.isFinite(s.lat) && Math.abs(s.lat) <= 90 && Number.isFinite(s.lng) && Math.abs(s.lng) <= 180 && Number.isFinite(s.at),
+    );
+    this.items = ok.map((s) => ({ species: s.species, lat: coarsen(s.lat), lng: coarsen(s.lng), at: s.at })).slice(-this.capacity);
+  }
+
+  /** Writes to a temporary file and renames it, so a crash can never leave a half-written file. */
+  saveToFile(path: string): void {
+    const tmp = `${path}.tmp`;
+    writeFileSync(tmp, JSON.stringify(this.toJSON()));
+    renameSync(tmp, path);
+  }
+
+  /** Loads reports from a file if it exists and is readable; a missing or corrupt file just means an empty store. */
+  loadFromFile(path: string): void {
+    try {
+      if (existsSync(path)) this.restore(JSON.parse(readFileSync(path, 'utf8')));
+    } catch {
+      /* corrupt file: start empty */
+    }
   }
 }

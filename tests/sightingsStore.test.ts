@@ -66,3 +66,47 @@ test('grid handles negative coordinates and the time window', () => {
   assert.deepEqual(store.grid(0.1)[0], { lat: -33.9, lng: -70.7, count: 2 });
   assert.equal(store.grid(0.1, 5_000)[0].count, 1);
 });
+
+import { mkdtempSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+test('a store survives a save and load, and the file never holds exact positions', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sightings-'));
+  const file = join(dir, 's.json');
+  const a = new SightingsStore();
+  a.add('Naja_naja', 12.971598, 77.594563);
+  a.saveToFile(file);
+  assert.ok(!existsSync(file + '.tmp'));
+  const b = new SightingsStore();
+  b.loadFromFile(file);
+  assert.deepEqual(b.recent()[0].species, 'Naja_naja');
+  assert.deepEqual([b.recent()[0].lat, b.recent()[0].lng], [12.97, 77.59]);
+});
+
+test('missing and corrupt files give an empty store instead of a crash', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sightings-'));
+  const s = new SightingsStore();
+  s.loadFromFile(join(dir, 'nope.json'));
+  assert.equal(s.size, 0);
+  const bad = join(dir, 'bad.json');
+  writeFileSync(bad, '{not json');
+  s.loadFromFile(bad);
+  assert.equal(s.size, 0);
+});
+
+test('restore drops malformed entries and re-coarsens positions', () => {
+  const s = new SightingsStore(2);
+  s.restore([
+    { species: 'a', lat: 1.234, lng: 2.345, at: 1 },
+    { species: '', lat: 0, lng: 0, at: 2 },
+    { species: 'b', lat: 95, lng: 0, at: 3 },
+    { species: 'c', lat: 3.456, lng: 4.567, at: 4 },
+    { species: 'd', lat: 5, lng: 6, at: 5 },
+    'junk',
+  ]);
+  assert.deepEqual(s.recent().map((x) => x.species), ['d', 'c']);
+  assert.equal(s.recent()[1].lat, 3.46);
+  s.restore('nope');
+  assert.equal(s.size, 2);
+});
