@@ -1,0 +1,233 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "VenomSnake Detector API",
+    "version": "1.0.0",
+    "description": "Sightings, species facts and hospital lookup. General information, not medical advice. Every response carries X-Request-Id."
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Liveness",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/sightings": {
+      "post": {
+        "summary": "Record a sighting (position is rounded to ~1 km before storing)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "species",
+                  "location"
+                ],
+                "properties": {
+                  "species": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "location": {
+                    "type": "object",
+                    "required": [
+                      "lat",
+                      "lng"
+                    ],
+                    "properties": {
+                      "lat": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90
+                      },
+                      "lng": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input (JSON)"
+          },
+          "429": {
+            "description": "Rate limited (100 requests per 15 minutes per client)"
+          }
+        }
+      },
+      "get": {
+        "summary": "Recent reports and per-species counts",
+        "parameters": [
+          {
+            "name": "hours",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            },
+            "description": "1-168, default 24"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            },
+            "description": "1-100, default 50"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/sightings/grid": {
+      "get": {
+        "summary": "Report counts per map cell (heat map)",
+        "parameters": [
+          {
+            "name": "hours",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            },
+            "description": "1-168, default 24"
+          },
+          {
+            "name": "cell",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            },
+            "description": "0.05, 0.1, 0.5 or 1 degree"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/species": {
+      "get": {
+        "summary": "Species the model recognises",
+        "parameters": [
+          {
+            "name": "venomous",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/species/{id}": {
+      "get": {
+        "summary": "One species",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Unknown species"
+          }
+        }
+      }
+    },
+    "/api/hospitals": {
+      "post": {
+        "summary": "Hospitals near a point (OpenStreetMap)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "lat",
+                  "lng"
+                ],
+                "properties": {
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lng": {
+                    "type": "number"
+                  },
+                  "radius": {
+                    "type": "number",
+                    "enum": [
+                      15000,
+                      50000
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input (JSON)"
+          },
+          "429": {
+            "description": "Rate limited (100 requests per 15 minutes per client)"
+          },
+          "502": {
+            "description": "All lookup sources failed"
+          }
+        }
+      }
+    },
+    "/api/news": {
+      "get": {
+        "summary": "Headlines for the Insights page",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}
