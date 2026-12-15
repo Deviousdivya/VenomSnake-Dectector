@@ -229,6 +229,17 @@ counts are returned, never individual reports.
 The species the on-device model recognises, with the plain-language facts and antivenom note the app shows.
 `?venomous=true|false` filters the list.
 
+### `GET /api/sightings.csv`
+The same recent reports as a CSV download (`species,lat,lng,reported_at`), newest first, positions rounded to about
+1 km. A leading `=`, `+`, `-` or `@` is neutralised so a spreadsheet never runs it as a formula.
+
+### `GET /api/ready`
+Readiness for orchestrators: the number of sightings held and whether file persistence is on.
+
+### Logging
+One JSON line per request (method, path without the query string, status, milliseconds, request id), never bodies,
+photos or locations. Set `LOG_REQUESTS=false` to turn it off. See `SECURITY.md` for what is and is not kept.
+
 ### Keeping sightings across restarts
 Set `SIGHTINGS_FILE=/path/to/feed.json` on a server with a writable disk. The feed is loaded at startup and saved a
 second after each new report (atomic write; a missing or corrupt file just means an empty feed). Leave it unset on
