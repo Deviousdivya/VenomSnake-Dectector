@@ -139,3 +139,11 @@ test('an oversized body returns a JSON 413', async () => {
   assert.equal(res.status, 413);
   assert.deepEqual(await res.json(), { error: 'That request is too large.' });
 });
+
+test('readiness reports the sightings held and whether persistence is on', async () => {
+  const body = await (await fetch(base + '/api/ready')).json();
+  assert.equal(body.status, 'ready');
+  assert.equal(typeof body.sightings, 'number');
+  assert.equal(body.persistence, false);
+  assert.ok(body.uptimeSeconds >= 0);
+});

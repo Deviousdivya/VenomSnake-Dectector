@@ -228,6 +228,16 @@
           }
         }
       }
+    },
+    "/api/ready": {
+      "get": {
+        "summary": "Readiness: reports the stored sightings count and whether file persistence is on",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   }
 }

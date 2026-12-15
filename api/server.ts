@@ -247,6 +247,11 @@ app.post('/api/hospitals', async (req, res) => {
   }
 });
 
+// Readiness for orchestrators: unlike /api/health it reports what the instance is holding.
+app.get('/api/ready', (req, res) => {
+  res.json({ status: 'ready', sightings: sightings.size, persistence: Boolean(SIGHTINGS_FILE), uptimeSeconds: Math.round(process.uptime()) });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', uptime: process.uptime(), memory: process.memoryUsage().rss });
 });
