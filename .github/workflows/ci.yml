@@ -22,5 +22,7 @@ jobs:
         run: npm run lint
       - name: Unit tests
         run: npm test
+      - name: Coverage summary
+        run: node --import tsx --test --experimental-test-coverage "tests/*.test.ts" 2>&1 | grep -E 'all files|# (tests|pass|fail)' || true
       - name: Build
         run: npm run build
