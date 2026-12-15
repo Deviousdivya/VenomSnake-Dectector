@@ -238,6 +238,26 @@
           }
         }
       }
+    },
+    "/api/sightings.csv": {
+      "get": {
+        "summary": "Recent reports as CSV (positions rounded to ~1 km)",
+        "parameters": [
+          {
+            "name": "hours",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            },
+            "description": "1-168, default 24"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "text/csv"
+          }
+        }
+      }
     }
   }
 }

@@ -96,6 +96,13 @@ app.get('/api/sightings', (req, res) => {
   res.json({ hours, total: sightings.size, bySpecies: sightings.summary(since), recent: sightings.recent(limit, since) });
 });
 
+// The same reports as a CSV download for researchers and forest departments (positions rounded to ~1 km).
+app.get('/api/sightings.csv', (req, res) => {
+  const hours = Math.min(168, Math.max(1, Number(req.query.hours) || 24));
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="sightings.csv"' });
+  res.send(sightings.toCsv(500, hours * 3600_000));
+});
+
 // Heat-map data: report counts per map cell (default ~11 km), never individual reports.
 app.get('/api/sightings/grid', (req, res) => {
   const hours = Math.min(168, Math.max(1, Number(req.query.hours) || 24));

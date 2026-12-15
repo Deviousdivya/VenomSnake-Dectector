@@ -147,3 +147,15 @@ test('readiness reports the sightings held and whether persistence is on', async
   assert.equal(body.persistence, false);
   assert.ok(body.uptimeSeconds >= 0);
 });
+
+test('the CSV export is a download with a header row and no precise positions', async () => {
+  await post('/api/sightings', { species: 'Bungarus_caeruleus', location: { lat: 22.572646, lng: 88.363895 } });
+  const res = await fetch(base + '/api/sightings.csv?hours=1');
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type') ?? '', /text\/csv/);
+  assert.match(res.headers.get('content-disposition') ?? '', /attachment/);
+  const text = await res.text();
+  assert.ok(text.startsWith('species,lat,lng,reported_at\n'));
+  assert.ok(text.includes('Bungarus_caeruleus,22.57,88.36,'));
+  assert.ok(!text.includes('22.572646'));
+});

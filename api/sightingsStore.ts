@@ -27,6 +27,13 @@ export interface SpeciesCount {
 /** Rounds to two decimal places (about 1 km), so a stored report cannot reveal an exact address. */
 export const coarsen = (n: number): number => Math.round(n * 100) / 100;
 
+/** One CSV cell, quoted when needed, with a leading =, +, - or @ neutralised so a spreadsheet never runs it as a formula. */
+export function csvCell(value: string | number): string {
+  let text = String(value);
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
 export class SightingsStore {
   private items: Sighting[] = [];
 
@@ -106,5 +113,11 @@ export class SightingsStore {
     } catch {
       /* corrupt file: start empty */
     }
+  }
+
+  /** Newest first, as CSV with an ISO timestamp (positions are already rounded to ~1 km). */
+  toCsv(limit = 500, sinceMs?: number): string {
+    const rows = this.recent(limit, sinceMs).map((s) => [s.species, s.lat, s.lng, new Date(s.at).toISOString()].map(csvCell).join(','));
+    return ['species,lat,lng,reported_at', ...rows].join('\n') + '\n';
   }
 }

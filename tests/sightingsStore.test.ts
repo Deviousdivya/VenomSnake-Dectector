@@ -110,3 +110,26 @@ test('restore drops malformed entries and re-coarsens positions', () => {
   s.restore('nope');
   assert.equal(s.size, 2);
 });
+
+import { csvCell } from '../api/sightingsStore.ts';
+
+test('csv cells are quoted when needed and formulas are neutralised', () => {
+  assert.equal(csvCell('plain'), 'plain');
+  assert.equal(csvCell('a,b'), '"a,b"');
+  assert.equal(csvCell('say "hi"'), '"say ""hi"""');
+  assert.equal(csvCell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
+  assert.equal(csvCell('+1'), "'+1");
+  assert.equal(csvCell(12.97), '12.97');
+});
+
+test('toCsv has a header, newest first, ISO times and rounded positions', () => {
+  let t = Date.UTC(2026, 11, 15, 10, 0, 0);
+  const store = new SightingsStore(10, () => t);
+  store.add('Naja_naja', 12.971598, 77.594563);
+  t += 60_000;
+  store.add('Echis_carinatus', 26.91, 75.78);
+  const lines = store.toCsv().trim().split('\n');
+  assert.equal(lines[0], 'species,lat,lng,reported_at');
+  assert.equal(lines[1], 'Echis_carinatus,26.91,75.78,2026-12-15T10:01:00.000Z');
+  assert.equal(lines[2], 'Naja_naja,12.97,77.59,2026-12-15T10:00:00.000Z');
+});
