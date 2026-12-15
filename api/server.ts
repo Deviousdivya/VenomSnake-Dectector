@@ -47,6 +47,17 @@ app.use((req, res, next) => {
   next();
 });
 
+// One line per request: method, path (no query string), status and time. Never bodies, photos or locations.
+app.use((req, res, next) => {
+  const start = process.hrtime.bigint();
+  res.on('finish', () => {
+    if (process.env.LOG_REQUESTS === 'false') return;
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    console.log(JSON.stringify({ id: res.getHeader('X-Request-Id'), method: req.method, path: req.path, status: res.statusCode, ms: Math.round(ms) }));
+  });
+  next();
+});
+
 app.use(cors());
 app.use(express.json({ limit: '15mb' })); // Increased for image uploads
 
