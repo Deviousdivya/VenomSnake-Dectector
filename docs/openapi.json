@@ -271,6 +271,43 @@
           }
         }
       }
+    },
+    "/api/sightings/species/{id}": {
+      "get": {
+        "summary": "Recent reports for one species",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hours",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Unknown species"
+          }
+        }
+      }
     }
   }
 }

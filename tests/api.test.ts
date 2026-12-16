@@ -170,3 +170,17 @@ test('posting the same sighting twice in a row is answered the same way but coun
   assert.deepEqual(await b.json(), { status: 'recorded' });
   assert.equal(await count(), before + 1);
 });
+
+test('sightings for one species are filtered, counted and limited', async () => {
+  await post('/api/sightings', { species: 'Ophiophagus_hannah', location: { lat: 11.11, lng: 76.22 } });
+  await post('/api/sightings', { species: 'Ophiophagus_hannah', location: { lat: 14.44, lng: 74.55 } });
+  const body = await (await fetch(base + '/api/sightings/species/Ophiophagus_hannah?hours=1&limit=1')).json();
+  assert.equal(body.species, 'Ophiophagus_hannah');
+  assert.ok(body.count >= 2);
+  assert.equal(body.recent.length, 1);
+  assert.ok(body.recent.every((s: { species: string }) => s.species === 'Ophiophagus_hannah'));
+});
+
+test('sightings for an unknown species or a prototype name are 404', async () => {
+  for (const id of ['nope', 'constructor', '__proto__']) assert.equal((await fetch(base + '/api/sightings/species/' + id)).status, 404);
+});

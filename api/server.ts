@@ -99,6 +99,16 @@ app.get('/api/sightings', (req, res) => {
   res.json({ hours, total: sightings.size, bySpecies: sightings.summary(since), recent: sightings.recent(limit, since) });
 });
 
+// Recent reports and a count for one species (id must be a species the model knows).
+app.get('/api/sightings/species/:id', (req, res) => {
+  if (!Object.hasOwn(SPECIES_KB, req.params.id)) return res.status(404).json({ error: 'Unknown species.' });
+  const hours = Math.min(168, Math.max(1, Number(req.query.hours) || 24));
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
+  const since = hours * 3600_000;
+  const recent = sightings.recent(sightings.size, since).filter((s) => s.species === req.params.id).slice(0, limit);
+  res.json({ species: req.params.id, hours, count: sightings.summary(since).find((s) => s.species === req.params.id)?.count ?? 0, recent });
+});
+
 // The same reports as a CSV download for researchers and forest departments (positions rounded to ~1 km).
 app.get('/api/sightings.csv', (req, res) => {
   const hours = Math.min(168, Math.max(1, Number(req.query.hours) || 24));
