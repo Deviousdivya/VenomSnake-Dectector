@@ -83,8 +83,7 @@ app.post('/api/sightings', async (req, res) => {
   ) {
     return res.status(400).json({ error: 'A species name and valid coordinates are required.' });
   }
-  sightings.add(species, location.lat, location.lng);
-  scheduleSave();
+  if (sightings.addIfNew(species, location.lat, location.lng)) scheduleSave();
   res.json({ status: 'recorded' });
 });
 

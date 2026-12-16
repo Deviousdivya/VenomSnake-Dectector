@@ -159,3 +159,14 @@ test('the CSV export is a download with a header row and no precise positions', 
   assert.ok(text.includes('Bungarus_caeruleus,22.57,88.36,'));
   assert.ok(!text.includes('22.572646'));
 });
+
+test('posting the same sighting twice in a row is answered the same way but counted once', async () => {
+  const report = { species: 'Hypnale_hypnale', location: { lat: 8.512345, lng: 76.9512 } };
+  const count = async () => ((await (await fetch(base + '/api/sightings?hours=1')).json()).bySpecies.find((s: { species: string }) => s.species === 'Hypnale_hypnale')?.count ?? 0);
+  const before = await count();
+  const a = await post('/api/sightings', report);
+  const b = await post('/api/sightings', report);
+  assert.deepEqual(await a.json(), { status: 'recorded' });
+  assert.deepEqual(await b.json(), { status: 'recorded' });
+  assert.equal(await count(), before + 1);
+});

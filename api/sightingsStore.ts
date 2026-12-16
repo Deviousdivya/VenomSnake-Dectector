@@ -46,6 +46,21 @@ export class SightingsStore {
     return item;
   }
 
+  /**
+   * Like add(), but ignores a repeat of the same species in the same ~1 km spot within `windowMs` (default one
+   * minute), so a double tap or a retry does not inflate the counts. Returns the stored report, or null if it was a repeat.
+   */
+  addIfNew(species: string, lat: number, lng: number, windowMs = 60_000): Sighting | null {
+    const name = species.trim();
+    const cLat = coarsen(lat), cLng = coarsen(lng);
+    const cutoff = this.now() - windowMs;
+    for (let i = this.items.length - 1; i >= 0 && this.items[i].at >= cutoff; i--) {
+      const s = this.items[i];
+      if (s.species === name && s.lat === cLat && s.lng === cLng) return null;
+    }
+    return this.add(name, lat, lng);
+  }
+
   get size(): number {
     return this.items.length;
   }

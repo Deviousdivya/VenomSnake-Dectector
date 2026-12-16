@@ -133,3 +133,23 @@ test('toCsv has a header, newest first, ISO times and rounded positions', () => 
   assert.equal(lines[1], 'Echis_carinatus,26.91,75.78,2026-12-15T10:01:00.000Z');
   assert.equal(lines[2], 'Naja_naja,12.97,77.59,2026-12-15T10:00:00.000Z');
 });
+
+test('a repeat of the same species in the same spot within a minute is ignored', () => {
+  let t = 1_000_000;
+  const store = new SightingsStore(10, () => t);
+  assert.ok(store.addIfNew('Naja_naja', 12.971, 77.594));
+  t += 10_000;
+  assert.equal(store.addIfNew('Naja_naja', 12.9712, 77.5941), null); // rounds to the same ~1 km cell
+  assert.equal(store.size, 1);
+});
+
+test('a different species, a different place or a later time is recorded', () => {
+  let t = 1_000_000;
+  const store = new SightingsStore(10, () => t);
+  store.addIfNew('Naja_naja', 12.97, 77.59);
+  assert.ok(store.addIfNew('Echis_carinatus', 12.97, 77.59));
+  assert.ok(store.addIfNew('Naja_naja', 13.5, 77.59));
+  t += 61_000;
+  assert.ok(store.addIfNew('Naja_naja', 12.97, 77.59));
+  assert.equal(store.size, 4);
+});
