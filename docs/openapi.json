@@ -258,6 +258,19 @@
           }
         }
       }
+    },
+    "/api/metrics": {
+      "get": {
+        "summary": "Prometheus metrics (requires a bearer token when METRICS_TOKEN is set)",
+        "responses": {
+          "200": {
+            "description": "text/plain"
+          },
+          "401": {
+            "description": "Missing or wrong token"
+          }
+        }
+      }
     }
   }
 }

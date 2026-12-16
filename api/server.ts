@@ -5,6 +5,7 @@ import cors from 'cors';
 import NodeCache from 'node-cache';
 import { randomUUID } from 'node:crypto';
 import { SightingsStore } from './sightingsStore.js';
+import { Metrics } from './metrics.js';
 import { SPECIES_KB } from '../src/data/speciesKb.js';
 
 const app = express();
@@ -16,6 +17,7 @@ app.set('trust proxy', 1);
 const apiCache = new NodeCache({ stdTTL: 3600, checkperiod: 600 }); // Cache for 1 hour
 
 const sightings = new SightingsStore();
+const metrics = new Metrics();
 
 // Optional persistence: set SIGHTINGS_FILE to keep the feed across restarts (needs a writable disk, so not on Vercel).
 const SIGHTINGS_FILE = process.env.SIGHTINGS_FILE;
@@ -51,8 +53,10 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
   const start = process.hrtime.bigint();
   res.on('finish', () => {
-    if (process.env.LOG_REQUESTS === 'false') return;
     const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    // the route pattern (never the raw URL) keeps the metric labels bounded
+    metrics.record(req.method, req.route?.path ?? 'unmatched', res.statusCode, ms);
+    if (process.env.LOG_REQUESTS === 'false') return;
     console.log(JSON.stringify({ id: res.getHeader('X-Request-Id'), method: req.method, path: req.path, status: res.statusCode, ms: Math.round(ms) }));
   });
   next();
@@ -256,6 +260,13 @@ app.post('/api/hospitals', async (req, res) => {
 // Readiness for orchestrators: unlike /api/health it reports what the instance is holding.
 app.get('/api/ready', (req, res) => {
   res.json({ status: 'ready', sightings: sightings.size, persistence: Boolean(SIGHTINGS_FILE), uptimeSeconds: Math.round(process.uptime()) });
+});
+
+// Prometheus metrics. Set METRICS_TOKEN to require 'Authorization: Bearer <token>'; leave it unset for local use.
+app.get('/api/metrics', (req, res) => {
+  const token = process.env.METRICS_TOKEN;
+  if (token && req.get('authorization') !== `Bearer ${token}`) return res.status(401).json({ error: 'Unauthorized.' });
+  res.type('text/plain; version=0.0.4').send(metrics.render({ sightings_stored: sightings.size }));
 });
 
 app.get('/api/health', (req, res) => {
