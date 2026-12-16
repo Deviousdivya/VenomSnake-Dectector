@@ -178,6 +178,7 @@ production build on every push and pull request.
 | `PORT` | No | Dev server port (default 3000). |
 
 ### 🐳 Docker
+`docker compose up --build` runs the app with the sightings feed on a named volume (see `docker-compose.yml`).
 ```bash
 docker build -t venomsnake .
 docker run -p 3000:3000 -e GEMINI_API_KEY=your_key venomsnake
@@ -240,10 +241,23 @@ Readiness for orchestrators: the number of sightings held and whether file persi
 One JSON line per request (method, path without the query string, status, milliseconds, request id), never bodies,
 photos or locations. Set `LOG_REQUESTS=false` to turn it off. See `SECURITY.md` for what is and is not kept.
 
+### `GET /api/sightings/species/:id`
+Recent reports and a count for one known species. Same `hours` and `limit` as the main feed.
+
+### `GET /api/metrics`
+Prometheus-format request counts and durations by method, route pattern and status class, plus the number of stored
+sightings. Set `METRICS_TOKEN` to require `Authorization: Bearer <token>`.
+
+### Duplicate reports
+The same species reported in the same ~1 km spot within a minute is counted once, so a double tap or a retry does not
+inflate the feed. The POST still answers `{ "status": "recorded" }`.
+
 ### Keeping sightings across restarts
 Set `SIGHTINGS_FILE=/path/to/feed.json` on a server with a writable disk. The feed is loaded at startup and saved a
 second after each new report (atomic write; a missing or corrupt file just means an empty feed). Leave it unset on
 serverless hosts.
+
+`src/lib/api.ts` is a typed client with timeouts and retry hints for the front end. `docs/ARCHITECTURE.md` shows where state lives and how to scale it.
 
 The whole API is described in [`docs/openapi.json`](docs/openapi.json); a test keeps it in step with `api/server.ts`.
 
