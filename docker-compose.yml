@@ -1,0 +1,17 @@
+# docker compose up --build   ->   http://localhost:3000
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      NEWS_API_KEY: ${NEWS_API_KEY:-}
+      SIGHTINGS_FILE: /data/sightings.json   # keeps the sightings feed across restarts
+      METRICS_TOKEN: ${METRICS_TOKEN:-}      # set this if /api/metrics is reachable from outside
+    volumes:
+      - sightings:/data
+    restart: unless-stopped
+
+volumes:
+  sightings:
